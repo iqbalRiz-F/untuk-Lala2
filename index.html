@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Untuk Lala</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #f3e8ff 0%, #fce7f3 50%, #e0f2fe 100%);
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 24px 18px 90px 18px;
+      position: relative;
+    }
+
+    /* Partikel emoji melayang */
+    .floating-item {
+      position: fixed;
+      bottom: -30px;
+      font-size: 22px;
+      animation: floatUp linear forwards;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* FOTO ASLI YANG TERBANG KE ATAS */
+    .floating-photo {
+      position: fixed;
+      bottom: -180px;
+      width: 110px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 25px rgba(186, 104, 200, 0.35);
+      pointer-events: none;
+      z-index: 20;
+      animation: photoFlyUp linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-115vh) scale(1.2); opacity: 0; }
+    }
+
+    @keyframes photoFlyUp {
+      0% {
+        transform: translateY(0) rotate(var(--rot-start)) scale(0.8);
+        opacity: 0;
+      }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% {
+        transform: translateY(-130vh) rotate(var(--rot-end)) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    /* Tombol Musik Mengambang */
+    .music-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #fce7f3;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font-size: 19px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(244, 143, 177, 0.3);
+      z-index: 50;
+      transition: transform 0.2s;
+    }
+
+    .music-btn:hover { transform: scale(1.1); }
+
+    /* Kontainer Layar (Password / Amplop / Isi Slide) */
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      z-index: 10;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      width: 100%;
+      padding: 28px 22px;
+      border-radius: 28px;
+      box-shadow: 0 20px 50px rgba(186, 104, 200, 0.18);
+      text-align: center;
+      position: relative;
+    }
+
+    .emoji {
+      font-size: 44px;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    h2 {
+      color: #4a3f55;
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: #6b5e76;
+      font-size: 14.5px;
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    .hint-text {
+      font-size: 12.5px;
+      color: #d87093;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .input-group { margin-bottom: 18px; }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 13px 18px;
+      border: 2px solid #f3d1e6;
+      border-radius: 50px;
+      font-size: 15px;
+      text-align: center;
+      outline: none;
+      color: #4a3f55;
+      transition: border-color 0.3s;
+    }
+
+    input[type="password"]:focus { border-color: #f48fb1; }
+
+    .error-msg {
+      color: #e11d48;
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #f8a5c2, #f78fb3);
+      color: white;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 50px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(247, 143, 179, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-back {
+      background: #f3e8ff;
+      color: #6b5e76;
+      box-shadow: 0 4px 12px rgba(186, 104, 200, 0.15);
+    }
+
+    /* ================= STYLE AMPLOP & 4 KARTU OPSI ================= */
+    .hub-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .options-row {
+      position: relative;
+      width: 100%;
+      height: 155px; /* Ruang yang cukup agar kartu tidak menabrak tutup amplop */
+      margin-bottom: 50px;
+      z-index: 10;
+    }
+
+    .option-card {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      background: #ffffff;
+      border: 2px solid #fce7f3;
+      border-radius: 16px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(186, 104, 200, 0.22);
+      opacity: 0;
+      left: 50%;
+      top: 120px;
+      transform: translate(-50%, 0) scale(0.3) rotate(0deg);
+      pointer-events: none;
+      transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s;
+    }
+
+    .option-card .opt-icon { font-size: 22px; }
+    .option-card .opt-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #4a3f55;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .hub-container.opened .option-card {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Posisi acak & agak miring untuk masing-masing kartu saat amplop terbuka */
+    .hub-container.opened .option-card:nth-child(1) {
+      left: 12%;
+      top: 38px;
+      transform: translate(-50%, 0) scale(1) rotate(-12deg);
+      transition-delay: 0.15s;
+    }
+
+    .hub-container.opened .option-card:nth-child(2) {
+      left: 37%;
+      top: 4px;
+      transform: translate(-50%, 0) scale(1) rotate(6deg);
+      transition-delay: 0.25s;
+    }
+
+    .hub-container.opened .option-card:nth-child(3) {
+      left: 63%;
+      top: 22px;
+      transform: translate(-50%, 0) scale(1) rotate(-5deg);
+      transition-delay: 0.35s;
+    }
+
+    .hub-container.opened .option-card:nth-child(4) {
+      left: 88%;
+      top: 46px;
+      transform: translate(-50%, 0) scale(1) rotate(11deg);
+      transition-delay: 0.45s;
+    }
+
+    /* Efek saat kursor diarahkan / disentuh */
+    .hub-container.opened .option-card:hover {
+      z-index: 30;
+      transform: translate(-50%, -8px) scale(1.1) rotate(0deg);
+      border-color: #f48fb1;
+    }
+
+    /* Bentuk Amplop */
+    .envelope-wrapper {
+      position: relative;
+      width: 240px;
+      height: 155px;
+      margin: 10px auto 14px auto;
+      cursor: pointer;
+      perspective: 600px;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: scale(1.03);
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: #f8a5c2;
+      border-radius: 12px;
+      box-shadow: 0 14px 30px rgba(244, 143, 177, 0.35);
+      z-index: 1;
+    }
+
+    .envelope-paper {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      height: 115px;
+      background: #fff9fb;
+      border-radius: 8px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #d87093;
+      font-weight: 700;
+      font-size: 13px;
+      transition: transform 0.5s ease;
+    }
+
+    .hub-container.opened .envelope-paper {
+      transform: translateY(-28px);
+    }
+
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Lipatan samping & bawah amplop */
+    .envelope-front::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top right, #fce7f3 49.5%, transparent 50%),
+                  linear-gradient(to top left, #fbd5e5 49.5%, transparent 50%);
+    }
+
+    /* Tutup atas amplop */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 120px solid transparent;
+      border-right: 120px solid transparent;
+      border-top: 90px solid #f48fb1;
+      transform-origin: top center;
+      transition: transform 0.5s ease, z-index 0.1s ease 0.2s;
+      z-index: 4;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.08));
+    }
+
+    .hub-container.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-heart {
+      position: absolute;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 24px;
+      z-index: 5;
+      transition: opacity 0.25s ease, transform 0.3s ease;
+    }
+
+    .hub-container.opened .envelope-heart {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+    }
+
+    .envelope-hint {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #6b5e76;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 8px 18px;
+      border-radius: 50px;
+      box-shadow: 0 4px 12px rgba(186, 104, 200, 0.12);
+    }
+
+    /* Grid 2x2 di Galeri */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .photo-grid img {
+      width: 100%;
+      height: 115px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 3px solid #fce7f3;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .photo-grid img:hover { transform: scale(1.05); }
+    .photo-grid img:active { transform: scale(0.95); }
+  </style>
+</head>
+<body>
+
+  <!-- FILE AUDIO UNTUK TIAP BAGIAN -->
+  <audio id="audio-0" src="lagu (0).mp3" loop></audio>
+  <audio id="audio-1" src="lagu (1).mp3" loop></audio>
+  <audio id="audio-2" src="lagu (2).mp3" loop></audio>
+  <audio id="audio-3" src="lagu (4).mp3" loop></audio>
+  <audio id="audio-4" src="lagu (3).mp3" loop></audio>
+
+  <button class="music-btn" id="musicBtn" onclick="toggleMute()" title="Matikan/Nyalakan Musik">🔊</button>
+
+  <!-- ================= LAYAR 1: PASSWORD ================= -->
+  <div class="screen active" id="screen-password">
+    <div class="card">
+      <div class="emoji">🔒</div>
+      <h2>Sebelum masuk ada password nya nih</h2>
+      <p>Ada sedikit pesan buat Lala di tahun 2026 ini. Clue passwordnya ultah Lala (tanggal, bulan, tahun) angka semua</p>
+      <div class="input-group">
+        <input type="password" id="passwordInput" placeholder="Contoh 290305..." />
+        <div class="error-msg" id="errorMsg">Masa lupa ultah nya sendiri, coba lagi ya!</div>
+      </div>
+      <button class="btn" onclick="checkPassword()">Apakah benar password nyaa ✨</button>
+    </div>
+  </div>
+
+  <!-- ================= LAYAR 2: AMPLOP & 4 PILIHAN ================= -->
+  <div class="screen" id="screen-hub">
+    <div class="hub-container" id="hubContainer">
+      <!-- 4 Kartu Pilihan yang Muncul dari Amplop -->
+      <div class="options-row">
+        <div class="option-card" onclick="openSlide(1)">
+          <span class="opt-icon">🌸</span>
+          <span class="opt-label">Hai, Lala</span>
+        </div>
+        <div class="option-card" onclick="openSlide(2)">
+          <span class="opt-icon">🌈</span>
+          <span class="opt-label">Kehadiran</span>
+        </div>
+        <div class="option-card" onclick="openSlide(3)">
+          <span class="opt-icon">📸</span>
+          <span class="opt-label">Galeri</span>
+        </div>
+        <div class="option-card" onclick="openSlide(4)">
+          <span class="opt-icon">🤍</span>
+          <span class="opt-label">Maaf & Doa</span>
+        </div>
+      </div>
+
+      <!-- Amplop Interaktif -->
+      <div class="envelope-wrapper" onclick="toggleEnvelope()">
+        <div class="envelope-back"></div>
+        <div class="envelope-paper">Untuk Lala 💌</div>
+        <div class="envelope-front"></div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-heart">💖</div>
+      </div>
+
+      <div class="envelope-hint" id="envelopeHint">Klik amplopnya buat buka pesan ✨</div>
+    </div>
+  </div>
+
+  <!-- ================= SLIDE 1: HAI LALA ================= -->
+  <div class="screen" id="slide-1">
+    <div class="card">
+      <div class="emoji">🌸</div>
+      <h2>Hai, Lala</h2>
+      <p>
+        Makasih banyak yaa sudah hadir di hidupku tahun 2026 ini. Di tahun ini memang banyak suka dan dukanya, tapi aku tetap senang banget karena akhirnya bisa kenal sama kamu. Sejak pertama kali kenal Lala, aku merasa nyaman buat cerita banyak hal tentang diriku—padahal sebelumnya aku jarang banget terbuka kayak gitu. Makasih sudah mau kenalan, mau ketemuan, main bareng, dan makasih juga buat semua perhatian yang pernah kamu kasih ke aku.
+      </p>
+      <div class="btn-group">
+        <button class="btn btn-back" onclick="backToHub()">← Pilih Pesan</button>
+        <button class="btn" onclick="openSlide(2)">Selanjutnya →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SLIDE 2: KEHADIRANMU ================= -->
+  <div class="screen" id="slide-2">
+    <div class="card">
+      <div class="emoji">🌈</div>
+      <h2>Kehadiranmu</h2>
+      <p>
+        Jujur, aku merasa bukan orang yang paling pintar dan masih sering jadi cowok yang bingung dengan banyak hal, tapi mungkin aku nggak bakal gampang lupa sama semua kenangan bareng kamu. Aku bahagia banget bisa kenal Lala. Kehadiran <i>princess</i> Lalaw beneran berarti banyak buatku, sampai-sampai sejak kenal kamu aku jadi tahu rasanya takut kehilangan seseorang.
+      </p>
+      <div class="btn-group">
+        <button class="btn btn-back" onclick="backToHub()">← Pilih Pesan</button>
+        <button class="btn" onclick="openSlide(3)">Selanjutnya →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SLIDE 3: GALERI FAVORIT ================= -->
+  <div class="screen" id="slide-3">
+    <div class="card">
+      <div class="emoji">📸</div>
+      <h2>Galeri Favorit</h2>
+      <p>Oh iya, aku sering menyempatkan buka galeri foto cuma buat lihat foto favorit kamu, kadang kalau kamu <i>upload</i> foto sendiri juga suka aku simpan karena memang secantik itu, hehehe.</p>
+      <div class="hint-text">Klik fotonya buat lihat kejutan ✨</div>
+
+      <div class="photo-grid">
+        <img src="Foto1 (1).jpeg" alt="Foto 1" onclick="terbangkanFoto()" />
+        <img src="Foto1 (2).jpeg" alt="Foto 2" onclick="terbangkanFoto()" />
+        <img src="Foto1 (3).jpeg" alt="Foto 3" onclick="terbangkanFoto()" />
+        <img src="Foto1 (4).jpeg" alt="Foto 4" onclick="terbangkanFoto()" />
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-back" onclick="backToHub()">← Pilih Pesan</button>
+        <button class="btn" onclick="openSlide(4)">Selanjutnya →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SLIDE 4: MAAF & PENUTUP ================= -->
+  <div class="screen" id="slide-4">
+    <div class="card">
+      <div class="emoji">🤍</div>
+      <h2>Maaf & Doa Terbaik</h2>
+      <p>
+        Di akhir pesan ini, aku juga mau minta maaf sebesar-besarnya sama kamu. Maaf kalau selama ini aku sering punya salah, entah itu dari perkataan atau sikapku yang mungkin pernah bikin kamu nggak nyaman atau kecewa. Maaf kalau aku kadang terlihat kurang peka atau belum bisa jadi orang yang selalu mengerti kondisi kamu. Semua itu nggak pernah ada niat buruk, murni karena kekuranganku sendiri yang masih banyak belajar.
+        <br><br>
+        Sekali lagi, makasih banyak buat semuanya dan maaf atas segala kekuranganku selama ini ya, La. Semoga kamu selalu sehat, bahagia, dan dikelilingi hal-hal baik.
+      </p>
+      <div class="btn-group">
+        <button class="btn btn-back" onclick="backToHub()">← Pilih Pesan</button>
+        <button class="btn" onclick="kirimEnergi()">Kirim Semangat! 🎉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PASSWORD_BENAR = "040806";
+    let isUnlocked = false;
+    let isMuted = false;
+    let isEnvelopeOpen = false;
+    let currentAudio = null;
+
+    const daftarFotoAsli = [
+      "fotoasli (1).jpeg",
+      "fotoasli (2).jpeg",
+      "fotoasli (3).jpeg",
+      "fotoasli (4).jpeg",
+      "fotoasli (5).jpeg",
+      "fotoasli (6).jpeg",
+      "fotoasli (7).jpeg",
+      "fotoasli (8).jpeg",
+      "fotoasli (9).jpeg",
+      "fotoasli (10).jpeg"
+    ];
+
+    function hideAllScreens() {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+    }
+
+    function checkPassword() {
+      const input = document.getElementById("passwordInput").value.trim().toLowerCase();
+      const errorMsg = document.getElementById("errorMsg");
+
+      if (input === PASSWORD_BENAR) {
+        errorMsg.style.display = "none";
+        isUnlocked = true;
+        hideAllScreens();
+        document.getElementById("screen-hub").classList.add("active");
+        playSlideAudio(0);
+        kirimEnergi(12);
+      } else {
+        errorMsg.style.display = "block";
+      }
+    }
+
+    document.getElementById("passwordInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") checkPassword();
+    });
+
+    function toggleEnvelope() {
+      const hub = document.getElementById("hubContainer");
+      const hint = document.getElementById("envelopeHint");
+      isEnvelopeOpen = !isEnvelopeOpen;
+
+      if (isEnvelopeOpen) {
+        hub.classList.add("opened");
+        hint.innerText = "Pilih salah satu pesan di atas ya ✨";
+        kirimEnergi(10);
+      } else {
+        hub.classList.remove("opened");
+        hint.innerText = "Klik amplopnya buat buka pesan ✨";
+      }
+    }
+
+    function openSlide(slideIndex) {
+      hideAllScreens();
+      document.getElementById(`slide-${slideIndex}`).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      playSlideAudio(slideIndex);
+
+      if (slideIndex === 4) kirimEnergi();
+    }
+
+    function backToHub() {
+      hideAllScreens();
+      document.getElementById("screen-hub").classList.add("active");
+      document.getElementById("hubContainer").classList.add("opened");
+      isEnvelopeOpen = true;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      playSlideAudio(0);
+    }
+
+    function playSlideAudio(slideIndex) {
+      const allAudios = document.querySelectorAll("audio");
+      allAudios.forEach(audio => {
+        audio.pause();
+        audio.currentTime = 0;
+      });
+
+      const audioEl = document.getElementById(`audio-${slideIndex}`);
+      if (audioEl) {
+        currentAudio = audioEl;
+        currentAudio.loop = true;
+        currentAudio.muted = isMuted;
+        currentAudio.play().catch(err => {
+          console.log("Audio belum bisa diputar otomatis:", err);
+        });
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("musicBtn").innerText = isMuted ? "🔇" : "🔊";
+      if (currentAudio) currentAudio.muted = isMuted;
+    }
+
+    function terbangkanFoto() {
+      kirimEnergi(8);
+      daftarFotoAsli.forEach((src, index) => {
+        setTimeout(() => {
+          const img = document.createElement("img");
+          img.src = src;
+          img.className = "floating-photo";
+          img.style.left = (Math.random() * 80 + 5) + "vw";
+
+          const duration = Math.random() * 2.5 + 4.5;
+          img.style.animationDuration = duration + "s";
+
+          const rotStart = (Math.random() * 30 - 15) + "deg";
+          const rotEnd = (Math.random() * 40 - 20) + "deg";
+          img.style.setProperty("--rot-start", rotStart);
+          img.style.setProperty("--rot-end", rotEnd);
+
+          document.body.appendChild(img);
+          setTimeout(() => img.remove(), (duration + 0.5) * 1000);
+        }, index * 350);
+      });
+    }
+
+    function kirimEnergi(jumlah = 20) {
+      const emojis = ["💖", "🌸", "✨", "💜", "🤍", "🎀"];
+      for (let i = 0; i < jumlah; i++) {
+        setTimeout(() => {
+          const el = document.createElement("div");
+          el.className = "floating-item";
+          el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+          el.style.left = Math.random() * 100 + "vw";
+          el.style.animationDuration = (Math.random() * 2 + 2.5) + "s";
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 5000);
+        }, i * 120);
+      }
+    }
+
+    window.addEventListener("load", () => {
+      playSlideAudio(0);
+    });
+
+    document.addEventListener("pointerdown", function startInitialAudio() {
+      if (!isUnlocked && (!currentAudio || currentAudio.paused)) {
+        playSlideAudio(0);
+      }
+    }, { once: true });
+  </script>
+
+</body>
+</html>
